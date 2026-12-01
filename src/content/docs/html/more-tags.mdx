@@ -15,8 +15,65 @@ Continuing with our boilerplate HTML from the previous unit. Let's add some text
 
 Within the body tag, type the word `lorem` and in VS Code you should see this suggested.
 
+![emmet autocompelte](./pics/vscode-emmet-lorem-ipsum.png)
 
+Select it and you should see something like this.
 
+![emmet autocompelte](./pics/vscode-emmet-lorem-ipsum-filled.png)
+
+VS Code has filled in that line with a bunch of gibberish text that goes past the right of the screen. Do not do anything to the line of text, keep it as one long line for now.
+
+:::note
+This is whats called Lorem Ipsum in the web dev world.
+Its a super useful tool. Sometimes we want to test how our page would look like once text is added to it, but we don't wanna waste time writing actual text.
+So we can use Lorem Ipsum instead of real text!
+:::
+
+Now lets take a look at our web page.
+
+![emmet autocompelte](./pics/p-tag-lorem-ipsum-1.png)
+
+One thing to note is that while in our HTML file, the Lorem Ipsum line stays in 1 line and goes past the screen limits, on the actual web page it wraps based on the browser window size.
+
+Ok now lets add a few more Lorem Ipsum lines. Since the Lorem Ipsum line is long and different for each person, in code snippets I will refer to them as [Lorem Ipsum Line].
+
+Do not actually type "[Lorem Ipsum Line]" though!
+
+Now before we add any lines, its a bit annoying that we can't even see where our lines end if its super long. Luckily there is a setting we can enable in VS Code.
+
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+
+<Tabs>
+  <TabItem label="Windows/Linux">`Alt + Z` </TabItem>
+  <TabItem label="macOS">`Option + Z`</TabItem>
+</Tabs>
+
+or simply clicking `View` > `Word Wrap`
+
+Much better now! We can see where our line ends!
+
+:::note
+Since we are only going to change stuff inside the body tags for now, I will omit other stuff and just have the `body` tags in the code snippets.
+:::
+
+```diff lang="html"
+<body>
+[Lorem Ipsum Line]
++
++
++[Lorem Ipsum Line]
++
++
++[Lorem Ipsum Line]
+</body>
+```
+So what I did was add 2 new lines (press enter twice) then add a new Lorem Ipsum Line, then doing that 1 more time. Your HTML file should look something like this.
+
+![emmet autocompelte](./pics/p-tag-lorem-ipsum-2.png)
+
+Now lets take a look at the web page in the browser.
+
+![emmet autocompelte](./pics/p-tag-lorem-ipsum-3.png)
 
 
 in code changes body only
