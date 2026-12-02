@@ -75,6 +75,56 @@ Now lets take a look at the web page in the browser.
 
 ![emmet autocompelte](./pics/p-tag-lorem-ipsum-3.png)
 
+What the hell? While we added 2 blank lines between each `[Lorem Ipsum Line]`, the web page compressed all 3 lines into 1 long line. That seems a little convenient. But this is actually a good thing. We all use different code editors on different devices, so how spacing works on my VS Code might be slightly different on yours. But yet our web pages look exactly the same! Can you imagine how much headaches this would cause if we had a team of 100 developers and we had to make sure our spacing was exactly the same for everyone!
+
+Ok so how we do solve this issue? This is where the `<p>` tag comes in. Lets try adding the following to our HTML page.
+
+```diff lang="html"
+<body>
++  <p>
+  [Lorem Ipsum Line]
++  </p>
+
+
++  <p>
+  [Lorem Ipsum Line]
++  </p>
+
+
++  <p>
+  [Lorem Ipsum Line]
++  </p>
+</body>
+```
+And now lets check out our webpage, our lines have spacing between them! Very nice. Lets try one more experiment.
+
+Let's remove everything inside the body tags and change to the following:
+
+```
+<body>
+  <p>A lonely line</p>
+</body>
+
+```
+
+Ok looking at our web page, nothing too surprising it looks just as we expected.
+
+Now lets add a lot of spaces between the words. How many spaces specifically doesn't matter, just make sure its at least 5 spaces.
+
+```diff lang="html
+<body>
+-  <p>A lonely line</p>
++  <p>A                   lonely                     line</p>
+</body>
+```
+We'd expect the the line on the page to be displayed something like:
+
+A           &emsp; &emsp; &emsp;      lonely     &emsp; &emsp; &emsp;                line
+
+but instead we get
+
+`A lonely line`
+
 
 in code changes body only
 
