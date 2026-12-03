@@ -96,7 +96,13 @@ Ok so how we do solve this issue? This is where the `<p>` tag comes in. Lets try
 +  </p>
 </body>
 ```
-And now lets check out our webpage, our lines have spacing between them! Very nice. Lets try one more experiment.
+And now lets check out our webpage, our lines have spacing between them! 
+
+So this is the `<p></p>` tag. You may think of the `p` stands for `paragraph`. Everything between the `<p></p>` tags becomes one paragraph and adding multiple `<p></p>` tags allows us to create multiple paragraphs!
+
+If you inspect this current web page as well, you will see that it is full of `<p></p>` tags.
+
+Very nice. Lets try one more experiment.
 
 Let's remove everything inside the body tags and change to the following:
 
@@ -123,7 +129,27 @@ A           &emsp; &emsp; &emsp;      lonely     &emsp; &emsp; &emsp;           
 
 but instead we get
 
-`A lonely line`
+`A lonely line`.
+
+Ok that wasn't expected. Lets try adding new lines in between each word instead.
+```diff lang="html
+<body>
+-  <p>A                   lonely                     line</p>
++    <p>
++     A
++      lonely
++      line
++    </p>
+</body>
+```
+Hmm...we still get the same result.
+
+It seems that when we use `<p></p>` tags, the web browser removes any additional spaces or new lines in between words by default!
+
+So we know how to create paragraphs, but what happens when we want to actually add lines in between our paragraphs?
+
+
+
 
 
 in code changes body only
