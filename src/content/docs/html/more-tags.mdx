@@ -164,13 +164,27 @@ Lets see it in action.
 Change our HTML file to the following.
 ```
 <body>
-  <p>I need one space below</p>
-  <p>I need two spaces below</p>
-  <p>I need three spaces below</p>
+  <p>I need one empty line below</p>
+  <p>I need two empty lines below</p>
+  <p>I need three empty lines below</p>
 </body>
 
 ```
+We need to add our line breaks.
 
+```diff lang="html
+<body>
+  <p>I need one empty line below</p>
++ <br>
+  <p>I need two empty lines below</p>
++ <br>
++ <br>
+  <p>I need three empty lines below</p>
++ <br>
++ <br>
++ <br>
+</body>
+```
 
 
 
