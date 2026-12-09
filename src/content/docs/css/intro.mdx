@@ -1,0 +1,51 @@
+---
+title: Styling
+---
+
+Unfortunately our page currently doesn't look very good and we don't know that many tags! How are we gonna be rockstar developers???
+
+Thankfully its not very too difficult to add styling to our page.
+
+Lets change our page to look something like this
+
+```
+<body>
+  <p>I want this to be green</p>  
+
+  <p>I want this to be red</p>  
+
+  <p>I want this to be blue</p>  
+</body>
+```
+We want each paragraph to be a different color, so when applying the styling, it must apply to only the target paragraph.
+
+I wonder if we could do something like this:
+
+```
+<body>
+    Green
+  <p>I want this to be green</p>  
+    Red
+  <p>I want this to be red</p>  
+    Blue
+  <p>I want this to be blue</p>  
+</body>
+```
+Screenshot
+
+So that doesn't work. As we discovered previously, the browser treats it as text.
+
+What if we did this?
+
+```
+<body>
+  <p>Green: I want this to be green</p>  
+
+  <p>Red: I want this to be red</p>  
+
+  <p>Blue: I want this to be blue</p>  
+</body>
+```
+Screenshot
+
+The browser treats the stuff between the `<p></p>` tags as text as well.
