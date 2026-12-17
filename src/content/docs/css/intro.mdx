@@ -1,6 +1,7 @@
 ---
 title: Styling
 ---
+import HexColorPicker from './HexColorPicker.astro';
 
 Unfortunately our page currently doesn't look very good and we don't know that many tags! How are we gonna be rockstar developers???
 
@@ -102,15 +103,11 @@ Ok so that didn't work!
 Some more observant readers might see that, simply using color names would make it almost impossible to style most websites.
 
 ### Hex codes
-Instead of using the names of colors, we describe colours with numbers instead. In fact, while we used color names above, 
+Instead of using the names of colors, we describe colours with numbers instead. This way, we can standardize colors across different devices and get more possible colors.
 
-Human eyes detect red, blue and green. So we describe colors in terms of those 3 colors.
+For the time being we wont go into how they work.
 
-Like art class, you can mix these 3 colors in different amounts to create an inifinte combination of colors.
-
-For web pages, we usually use hex codes to describe this.
-
-
+<HexColorPicker initialColor="#7c3aed" label="Primary Accent Color" />
 
 
 

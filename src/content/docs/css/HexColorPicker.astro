@@ -1,0 +1,82 @@
+
+---
+interface Props {
+  initialColor?: string;
+  label?: string;
+}
+
+const { initialColor = '#3b82f6', label = 'Pick a color' } = Astro.props;
+const id = `picker-${Math.random().toString(36).slice(2, 9)}`;
+---
+
+<div class="hex-picker-wrapper">
+  <label for={id}>{label}</label>
+  <div class="picker-controls">
+    <input type="color" id={id} value={initialColor} />
+    <code class="hex-value">{initialColor}</code>
+    <button type="button" class="copy-btn" aria-label="Copy hex code">Copy</button>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll('.hex-picker-wrapper').forEach((wrapper) => {
+    const input = wrapper.querySelector('input[type="color"]') as HTMLInputElement;
+    const hexDisplay = wrapper.querySelector('.hex-value') as HTMLElement;
+    const copyBtn = wrapper.querySelector('.copy-btn') as HTMLButtonElement;
+
+    input?.addEventListener('input', (e) => {
+      const target = e.target as HTMLInputElement;
+      hexDisplay.textContent = target.value.toUpperCase();
+    });
+
+    copyBtn?.addEventListener('click', async () => {
+      if (!hexDisplay.textContent) return;
+      await navigator.clipboard.writeText(hexDisplay.textContent);
+      const original = copyBtn.textContent;
+      copyBtn.textContent = 'Copied!';
+      setTimeout(() => (copyBtn.textContent = original), 1500);
+    });
+  });
+</script>
+
+<style>
+  .hex-picker-wrapper {
+    display: inline-flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 1rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 0.5rem;
+    background: var(--sl-color-bg-nav);
+    margin-block: 1rem;
+  }
+  .picker-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  input[type="color"] {
+    width: 2.5rem;
+    height: 2.5rem;
+    border: none;
+    background: none;
+    cursor: pointer;
+    padding: 0;
+  }
+  .hex-value {
+    font-size: 0.95rem;
+    padding: 0.25rem 0.5rem;
+  }
+  .copy-btn {
+    padding: 0.35rem 0.75rem;
+    border-radius: 0.25rem;
+    border: 1px solid var(--sl-color-gray-4);
+    background: var(--sl-color-bg);
+    color: var(--sl-color-text);
+    cursor: pointer;
+    font-size: 0.85rem;
+  }
+  .copy-btn:hover {
+    border-color: var(--sl-color-accent);
+  }
+</style>
