@@ -1,4 +1,3 @@
-
 ---
 interface Props {
   initialColor?: string;
@@ -9,25 +8,133 @@ const { initialColor = '#3b82f6', label = 'Pick a color' } = Astro.props;
 const id = `picker-${Math.random().toString(36).slice(2, 9)}`;
 ---
 
-<div class="hex-picker-wrapper">
-  <label for={id}>{label}</label>
+<div class="hex-picker-wrapper" data-initial={initialColor}>
   <div class="picker-controls">
-    <input type="color" id={id} value={initialColor} />
-    <code class="hex-value">{initialColor}</code>
+    <div class="picker-popover" id={id}>
+      <div class="sv-area">
+        <div class="sv-cursor"></div>
+      </div>
+      <div class="hue-slider">
+        <div class="hue-cursor"></div>
+      </div>
+    </div>
+    <code class="hex-value">{initialColor.toUpperCase()}</code>
     <button type="button" class="copy-btn" aria-label="Copy hex code">Copy</button>
   </div>
 </div>
 
 <script>
-  document.querySelectorAll('.hex-picker-wrapper').forEach((wrapper) => {
-    const input = wrapper.querySelector('input[type="color"]') as HTMLInputElement;
+  function hexToRgb(hex: string) {
+    const h = hex.replace('#', '');
+    const full = h.length === 3 ? h.split('').map((c) => c + c).join('') : h;
+    return {
+      r: parseInt(full.slice(0, 2), 16),
+      g: parseInt(full.slice(2, 4), 16),
+      b: parseInt(full.slice(4, 6), 16),
+    };
+  }
+
+  function rgbToHex(r: number, g: number, b: number) {
+    return (
+      '#' +
+      [r, g, b]
+        .map((v) => Math.round(v).toString(16).padStart(2, '0'))
+        .join('')
+    );
+  }
+
+  function rgbToHsv(r: number, g: number, b: number) {
+    r /= 255; g /= 255; b /= 255;
+    const max = Math.max(r, g, b), min = Math.min(r, g, b);
+    const d = max - min;
+    let h = 0;
+    if (d !== 0) {
+      if (max === r) h = ((g - b) / d) % 6;
+      else if (max === g) h = (b - r) / d + 2;
+      else h = (r - g) / d + 4;
+      h *= 60;
+      if (h < 0) h += 360;
+    }
+    const s = max === 0 ? 0 : d / max;
+    return { h, s, v: max };
+  }
+
+  function hsvToRgb(h: number, s: number, v: number) {
+    const c = v * s;
+    const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
+    const m = v - c;
+    let r = 0, g = 0, b = 0;
+    if (h < 60) [r, g, b] = [c, x, 0];
+    else if (h < 120) [r, g, b] = [x, c, 0];
+    else if (h < 180) [r, g, b] = [0, c, x];
+    else if (h < 240) [r, g, b] = [0, x, c];
+    else if (h < 300) [r, g, b] = [x, 0, c];
+    else [r, g, b] = [c, 0, x];
+    return { r: (r + m) * 255, g: (g + m) * 255, b: (b + m) * 255 };
+  }
+
+  function clamp(v: number, min: number, max: number) {
+    return Math.min(max, Math.max(min, v));
+  }
+
+  document.querySelectorAll<HTMLElement>('.hex-picker-wrapper').forEach((wrapper) => {
+    const popover = wrapper.querySelector('.picker-popover') as HTMLElement;
+    const svArea = wrapper.querySelector('.sv-area') as HTMLElement;
+    const svCursor = wrapper.querySelector('.sv-cursor') as HTMLElement;
+    const hueSlider = wrapper.querySelector('.hue-slider') as HTMLElement;
+    const hueCursor = wrapper.querySelector('.hue-cursor') as HTMLElement;
     const hexDisplay = wrapper.querySelector('.hex-value') as HTMLElement;
     const copyBtn = wrapper.querySelector('.copy-btn') as HTMLButtonElement;
 
-    input?.addEventListener('input', (e) => {
-      const target = e.target as HTMLInputElement;
-      hexDisplay.textContent = target.value.toUpperCase();
-    });
+    let { r, g, b } = hexToRgb(wrapper.dataset.initial || '#3b82f6');
+    let { h, s, v } = rgbToHsv(r, g, b);
+
+    function render() {
+      const rgb = hsvToRgb(h, s, v);
+      const hex = rgbToHex(rgb.r, rgb.g, rgb.b);
+      hexDisplay.textContent = hex.toUpperCase();
+
+      // SV area background: hue color, with white->black gradients
+      const pure = hsvToRgb(h, 1, 1);
+      svArea.style.background = `linear-gradient(to top, #000, transparent),
+        linear-gradient(to right, #fff, rgb(${Math.round(pure.r)}, ${Math.round(pure.g)}, ${Math.round(pure.b)}))`;
+      svCursor.style.left = `${s * 100}%`;
+      svCursor.style.top = `${(1 - v) * 100}%`;
+      hueCursor.style.left = `${(h / 360) * 100}%`;
+    }
+
+    function updateFromEvent(clientX: number, clientY: number, target: 'sv' | 'hue') {
+      if (target === 'sv') {
+        const rect = svArea.getBoundingClientRect();
+        s = clamp((clientX - rect.left) / rect.width, 0, 1);
+        v = 1 - clamp((clientY - rect.top) / rect.height, 0, 1);
+      } else {
+        const rect = hueSlider.getBoundingClientRect();
+        h = clamp((clientX - rect.left) / rect.width, 0, 1) * 360;
+      }
+      render();
+    }
+
+    function bindDrag(el: HTMLElement, target: 'sv' | 'hue') {
+      const onMove = (e: PointerEvent) => {
+        updateFromEvent(e.clientX, e.clientY, target);
+      };
+      const onUp = (e: PointerEvent) => {
+        el.releasePointerCapture(e.pointerId);
+        el.removeEventListener('pointermove', onMove);
+        el.removeEventListener('pointerup', onUp);
+      };
+      el.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        el.setPointerCapture(e.pointerId);
+        updateFromEvent(e.clientX, e.clientY, target);
+        el.addEventListener('pointermove', onMove);
+        el.addEventListener('pointerup', onUp);
+      });
+    }
+
+    bindDrag(svArea, 'sv');
+    bindDrag(hueSlider, 'hue');
 
     copyBtn?.addEventListener('click', async () => {
       if (!hexDisplay.textContent) return;
@@ -36,6 +143,8 @@ const id = `picker-${Math.random().toString(36).slice(2, 9)}`;
       copyBtn.textContent = 'Copied!';
       setTimeout(() => (copyBtn.textContent = original), 1500);
     });
+
+    render();
   });
 </script>
 
@@ -55,13 +164,63 @@ const id = `picker-${Math.random().toString(36).slice(2, 9)}`;
     align-items: center;
     gap: 0.75rem;
   }
-  input[type="color"] {
-    width: 2.5rem;
-    height: 2.5rem;
-    border: none;
-    background: none;
+  .picker-popover {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 0.5rem;
+    border: 1px solid var(--sl-color-gray-4);
+    border-radius: 0.5rem;
+    background: var(--sl-color-bg);
+    width: 11rem;
+  }
+  .sv-area {
+    position: relative;
+    width: 100%;
+    height: 7rem;
+    border-radius: 0.25rem;
+    cursor: crosshair;
+    touch-action: none;
+  }
+  .sv-cursor {
+    position: absolute;
+    width: 0.85rem;
+    height: 0.85rem;
+    border-radius: 50%;
+    border: 2px solid #fff;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.4);
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+  .hue-slider {
+    position: relative;
+    width: 100%;
+    height: 0.75rem;
+    border-radius: 0.25rem;
     cursor: pointer;
-    padding: 0;
+    touch-action: none;
+    background: linear-gradient(
+      to right,
+      #f00 0%,
+      #ff0 17%,
+      #0f0 33%,
+      #0ff 50%,
+      #00f 67%,
+      #f0f 83%,
+      #f00 100%
+    );
+  }
+  .hue-cursor {
+    position: absolute;
+    top: 50%;
+    width: 0.85rem;
+    height: 0.85rem;
+    border-radius: 50%;
+    background: #fff;
+    border: 2px solid #fff;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.4);
+    transform: translate(-50%, -50%);
+    pointer-events: none;
   }
   .hex-value {
     font-size: 0.95rem;
